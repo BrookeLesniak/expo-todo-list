@@ -1,158 +1,81 @@
-import { useState } from "react";
-import {View, Text, FlatList, TextInput, TouchableOpacity, StyleSheet} from "react-native";
-import { CheckBox } from "@rneui/themed";
+import React, { useState } from "react"
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native"
 
-const defaultTasks = [
-  { key: "1", description: "Task 1", completed: true },
-  { key: "2", description: "Task 2", completed: false },
-  { key: "3", description: "Task 3", completed: false },
-  { key: "4", description: "Task 4", completed: false },
-];
+import RepetitionExercise from "./assets/components/RepetitionExercise"
+import DurationExercise from "./assets/components/DurationExercise"
+import RunningExercise from "./assets/components/RunningExercise"
 
-export default function App() {
-  const [tasks, setTasks] = useState(defaultTasks);
-  const [newTask, setNewTask] = useState("");
+const exercises = [
+  { name: "Push Ups", type: "repetition" },
+  { name: "Running", type: "running" },
+  { name: "Plank", type: "duration" },
+]
 
-  const toggleTask = (key) =>
-    setTasks((prev) =>
-      prev.map((t) => (t.key === key ? { ...t, completed: !t.completed } : t))
-    );
+function App() {
+  const [selected, setSelected] = useState(null)
 
-  const addTask = () => {
-    if (!newTask.trim()) return;
-    setTasks((prev) => [
-      ...prev,
-      {
-        key: Date.now().toString(),
-        description: newTask.trim(),
-        completed: false,
-      },
-    ]);
-    setNewTask("");
-  };
-
-  const renderItem = ({ item }) => (
-    <View style={styles.taskRow}>
-      <CheckBox
-        checked={item.completed}
-        onPress={() => toggleTask(item.key)}
-        checkedColor="#4CAF50"
-        uncheckedColor="#e53935"
-        containerStyle={styles.checkboxContainer}
-      />
-      <Text
-        style={[
-          styles.taskName,
-          item.completed && {
-            textDecorationLine: "line-through",
-            textDecorationStyle: "solid",
-            color: "#999",
-          },
-        ]}
-      >
-        {item.description}
-      </Text>
-    </View>
-  );
+  if (selected === null) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.heading}>To get started pick an Exercise:</Text>
+        {exercises.map((exercise) => (
+          <TouchableOpacity
+            key={exercise.name}
+            style={styles.button}
+            onPress={() => setSelected(exercise)}
+          >
+            <Text style={styles.buttonText}>{exercise.name}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    )
+  }
 
   return (
-    <View style={styles.screen}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Tasks</Text>
-      </View>
-
-      {/* Add task bar */}
-      <View style={styles.addBar}>
-        <TextInput
-          style={styles.addInput}
-          placeholder="New task..."
-          value={newTask}
-          onChangeText={setNewTask}
-          onSubmitEditing={addTask}
-          returnKeyType="done"
-        />
-        <TouchableOpacity style={styles.addBtn} onPress={addTask}>
-          <Text style={styles.addBtnText}>Add</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* FlatList */}
-      <FlatList
-        data={tasks}
-        keyExtractor={(item) => item.key}
-        renderItem={renderItem}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-      />
+    <View style={styles.container}>
+      <TouchableOpacity style={styles.backButton} onPress={() => setSelected(null)}>
+        <Text style={styles.buttonText}>Back</Text>
+      </TouchableOpacity>
+      {selected.type === "repetition"
+        ? <RepetitionExercise name={selected.name} onSelectExercise={setSelected} />
+        : selected.type === "running"
+          ? <RunningExercise name={selected.name} onSelectExercise={setSelected} />
+          : <DurationExercise name={selected.name} onSelectExercise={setSelected} />
+      }
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
-  screen: {
+  container: {
     flex: 1,
-    backgroundColor: "#fff",
+    padding: 24,
+    marginTop: 48,
   },
-  header: {
-    backgroundColor: "#5DC8E8",
-    paddingVertical: 20,
-    alignItems: "center",
-  },
-  headerTitle: {
+  heading: {
     fontSize: 22,
-    fontWeight: "700",
-    color: "#111",
+    fontWeight: "bold",
+    marginBottom: 16,
   },
-  addBar: {
-    flexDirection: "row",
+  button: {
+    backgroundColor: "#4A90E2",
+    padding: 14,
+    borderRadius: 8,
+    marginBottom: 12,
     alignItems: "center",
+  },
+  backButton: {
+    backgroundColor: "#888",
     padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#eee",
-    gap: 8,
-  },
-  addInput: {
-    flex: 1,
-    padding: 8,
-    borderWidth: 1,
-    borderColor: "#ccc",
     borderRadius: 8,
-    fontSize: 14,
-    backgroundColor: "#f5f5f5",
-  },
-  addBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 18,
-    backgroundColor: "#4CAF50",
-    borderRadius: 8,
-  },
-  addBtnText: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 14,
-  },
-  taskRow: {
-    flexDirection: "row",
+    marginBottom: 20,
     alignItems: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 16,
   },
-  checkboxContainer: {
-    backgroundColor: "transparent",
-    borderWidth: 0,
-    padding: 0,
-    margin: 0,
-    marginRight: 8,
-  },
-  taskName: {
+  buttonText: {
+    color: "#fff",
     fontSize: 16,
     fontWeight: "600",
-    color: "#222",
-    flexShrink: 1,
   },
-  separator: {
-    height: 1,
-    backgroundColor: "#eee",
-    marginHorizontal: 16,
-  },
-});
+})
+
+export default App
